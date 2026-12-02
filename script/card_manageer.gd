@@ -5,16 +5,19 @@ const COLLISION_MASK_CARD = 1
 var card_being_dragged
 var screen_size
 
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	screen_size = get_viewport_rect().size
+
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	if card_being_dragged:
 		var mouse_pos = get_global_mouse_position()
 		card_being_dragged.position = Vector2(clamp(mouse_pos.x, 0, screen_size.x),
-		clamp(mouse_pos.y, 0, screen_size.y))
+		clamp(mouse_pos.y, 0, screen_size.y)) # cambiar a Vector2(clamp(mouse_pos.x, 0, screen_size.x), screen_size.y/2)
+		
 		
 
 func _input(event):
@@ -26,6 +29,20 @@ func _input(event):
 			else:
 				card_being_dragged = null
 
+
+func connect_card_signals(card):
+	card.connect("hovered", on_hovered_over_card)
+	card.connect("hovered_off", on_hovered_off_card)
+
+
+func on_hovered_over_card(card):
+	print("hovered")
+
+
+func on_hovered_off_card(card):
+	print("hovered_off")
+
+
 func raycast_check_for_card():
 	var space_state = get_world_2d().direct_space_state
 	var parameters = PhysicsPointQueryParameters2D.new()
@@ -36,4 +53,3 @@ func raycast_check_for_card():
 	if result.size() > 0:
 		return result[0].collider.get_parent()
 	return null
-	print()
